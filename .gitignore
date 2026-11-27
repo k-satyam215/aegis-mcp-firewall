@@ -5,7 +5,7 @@ __pycache__/
 build/
 dist/
 *.egg-info/
-policy.yaml
+/policy.yaml
 aegis-trace.jsonl
 trace.jsonl
 .env

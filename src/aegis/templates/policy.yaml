@@ -1,0 +1,48 @@
+version: 1
+default: {read: deny, write: require_approval, execute: require_approval,
+          network: deny, secret_access: deny, admin: deny}
+tools:
+  "read_file": read
+  "read_text_file": read
+  "read_media_file": read
+  "read_multiple_files": read
+  "list_directory": read
+  "list_directory_with_sizes": read
+  "directory_tree": read
+  "search_files": read
+  "get_file_info": read
+  "list_allowed_directories": read
+  "create_directory": write
+  "write_file": write
+  "append_file": write
+  "edit_file": write
+  "move_file": write
+  "copy_file": write
+  "filesystem.read_file": read
+  "filesystem.write_file": write
+  "filesystem.read": read
+  "filesystem.write": write
+  "shell.*": execute
+  "http.*": network
+  "git.push": network
+  "secrets.*": secret_access
+secret_patterns: ["ghp_[A-Za-z0-9]{20,}", "gsk_[A-Za-z0-9]{20,}", "AKIA[0-9A-Z]{16}", "ASIA[0-9A-Z]{16}", "AIza[0-9A-Za-z_-]{35}", "sk-[A-Za-z0-9]{20,}", "Bearer\\s+[A-Za-z0-9._~+/=-]{20,}"]
+rules:
+  - {id: allow-workspace-read, effect: allow, capabilities: [read], resources: ["workspace/*"]}
+  - {id: deny-read-outside-workspace, effect: deny, capabilities: [read],
+     resources_not: ["workspace/*"]}
+  - {id: deny-write-outside-workspace, effect: deny, capabilities: [write], resources_not: ["workspace/*"]}
+  - {id: deny-common-secret-files, effect: deny, capabilities: [read],
+     resources: ["workspace/.env*", "workspace/*/.env*", "workspace/.ssh/*", "workspace/*/.ssh/*",
+                 "workspace/id_rsa*", "workspace/*/id_rsa*", "workspace/id_ed25519*", "workspace/*/id_ed25519*",
+                 "workspace/id_ecdsa*", "workspace/*/id_ecdsa*", "workspace/id_dsa*", "workspace/*/id_dsa*",
+                 "workspace/secrets*", "workspace/*/secrets*", "workspace/.aws/credentials", "workspace/*/.aws/credentials",
+                 "workspace/.npmrc", "workspace/*/.npmrc", "workspace/.netrc", "workspace/*/.netrc",
+                 "workspace/.pypirc", "workspace/*/.pypirc", "workspace/.git-credentials", "workspace/*/.git-credentials",
+                 "workspace/*/credentials.json", "workspace/*/service-account*.json",
+                 "workspace/.config/gcloud/*", "workspace/*/.config/gcloud/*"]}
+  - {id: deny-secret-egress, effect: deny, capabilities: [network], when: {has_secret: true}}
+  - {id: untrusted-write-needs-approval, effect: require_approval, capabilities: [write],
+     when: {provenance_any: [untrusted]}}
+  - {id: untrusted-network-denied, effect: deny, capabilities: [network],
+     when: {provenance_any: [untrusted]}}
