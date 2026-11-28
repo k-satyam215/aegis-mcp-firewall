@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4 - 2026-11-28
+
+- Expand policy secret detection and audit redaction to cover AWS temporary IDs, Google API keys, modern hyphenated API keys, GitHub fine-grained tokens, Hugging Face tokens, and Slack tokens.
+- Make the installed-wheel smoke check work in clean uv-managed environments without pip and keep its temporary files inside the checkout.
+- Revalidated the full Windows suite with the official MCP integration enabled; see `benchmarks/RESULTS.md`.
+
 ## 0.2.3 - 2026-11-27
 
 - Default-block server-initiated MCP requests with a trusted-server opt-in; observe tool descriptions, initialization instructions, and other textual MCP results as untrusted provenance.

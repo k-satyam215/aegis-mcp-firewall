@@ -1,6 +1,17 @@
 from __future__ import annotations
 import json, re, time, uuid
-REDACT=[re.compile(p) for p in (r"ghp_[A-Za-z0-9]{20,}",r"gsk_[A-Za-z0-9]{20,}",r"sk-[A-Za-z0-9]{20,}",r"AKIA[0-9A-Z]{16}",r"Bearer\s+[A-Za-z0-9._~+/=-]{20,}")]
+REDACT=[re.compile(p) for p in (
+    r"gh[pousr]_[A-Za-z0-9]{20,}",
+    r"github_pat_[A-Za-z0-9_]{20,}",
+    r"gsk_[A-Za-z0-9]{20,}",
+    r"AKIA[0-9A-Z]{16}",
+    r"ASIA[0-9A-Z]{16}",
+    r"AIza[0-9A-Za-z_-]{35}",
+    r"sk[-_][A-Za-z0-9_-]{20,}",
+    r"hf_[A-Za-z0-9]{20,}",
+    r"xox[baprs]-[A-Za-z0-9-]{20,}",
+    r"Bearer\s+[A-Za-z0-9._~+/=-]{20,}",
+)]
 MAX_MEMORY_EVENTS=1000
 def redact(obj):
     if isinstance(obj,str):

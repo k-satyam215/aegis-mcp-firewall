@@ -1,6 +1,6 @@
 # Aegis local verification results
 
-Run date: 2026-11-27 (Asia/Calcutta)
+Run date: 2026-11-28 (Asia/Calcutta)
 
 ## Verification status
 
@@ -8,15 +8,24 @@ Run date: 2026-11-27 (Asia/Calcutta)
 |---|---|---:|
 | Source compilation (`compileall`) | Windows, Python 3.11.9 | passed for source, tests, and scripts |
 | Full unit + MCP STDIO protocol suite, live check enabled | Windows, Python 3.11.9 and 3.13.7 | 65 passed on each |
+| Full unit + MCP STDIO protocol suite, live check enabled | Windows, CPython 3.11.14, Node 24.13.1, npm 11.8.0 | 65 passed |
 | Deterministic policy harness | Windows, Python 3.11.9 | completed; summary below |
 | Official filesystem MCP live integration | Windows, Python 3.11.9 and 3.13.7; `@modelcontextprotocol/server-filesystem` 2.4.1 via `npx` | passed in both suites: initialize, tool list, allowed workspace read, mixed secret batch denied |
+| Official filesystem MCP live integration | Windows, CPython 3.11.14, Node 24.13.1, npm 11.8.0; `@modelcontextprotocol/server-filesystem` 2.4.1 via `npx` | passed: initialize, tool list, allowed workspace read, mixed secret batch denied |
 | 0.2.3 wheel build + installed wheel CLI smoke | Windows, Python 3.11.9 | passed: isolated install, `init`, `validate`, `proxy --help` |
-| Hosted CI / 0.2.3 official MCP integration job | — | not run |
+| 0.2.3 wheel build + installed wheel CLI smoke | Windows, CPython 3.11.14, uv-managed environment without pip | passed: isolated install, `init`, `validate`, `proxy --help` |
+| Source compilation (`compileall`) | Windows, CPython 3.11.14 | passed for source, tests, scripts, and benchmarks |
+| Full unit + MCP STDIO protocol suite, live integration enabled | Windows, CPython 3.11.14, Node 24.13.1, npm 11.8.0 | 67 passed; official MCP integration included |
+| Official filesystem MCP live integration | Windows, CPython 3.11.14; `@modelcontextprotocol/server-filesystem` 2.4.1 via `npx` | passed: initialize, tool list, allowed workspace read, mixed secret batch denied |
+| Deterministic policy harness | Windows, CPython 3.11.14 | completed; same results as summary below |
+| 0.2.4 wheel build + installed wheel CLI smoke | Windows, CPython 3.11.14, uv-managed environment without pip | passed: isolated install, `init`, `validate`, `proxy --help` |
+| Hosted CI / 0.2.4 workflow | — | pending the first push of 0.2.4 changes |
 
-The 0.2.3 live integration exercised the official filesystem MCP server through the packaged proxy. It initialized, listed policy-mapped tools, read an allowed workspace README, then denied a `read_multiple_files` request containing both that README and `.env` before forwarding it. The full local suite included this check. Hosted CI has not been triggered, and no PyPI publication, independent audit, or real-LLM evaluation was performed.
+The 0.2.4 live integration exercised the official filesystem MCP server through the packaged proxy. It initialized, listed policy-mapped tools, read an allowed workspace README, then denied a `read_multiple_files` request containing both that README and `.env` before forwarding it. The full local suite included this check on CPython 3.11.14. The wheel smoke also passed from a clean uv-managed environment without pip, using uv's isolated target install path. No PyPI publication, independent security audit, or real-LLM evaluation was performed.
 
-Wheel: `dist/aegis_fw-0.2.3-py3-none-any.whl`  
-SHA-256: `DB599469D6B175E5F5039E6543D1A43341CBF516D3387BD42A171820C73616BE`
+Wheel: `dist/aegis_fw-0.2.4-py3-none-any.whl`
+
+SHA-256: `60A94D9849EBB00D0C646AEA4F65CF2842662922C743B007F6E91B1A88364609`
 
 The current CI workflow defines Windows and Ubuntu unit-test jobs for Python 3.10–3.13, a wheel build/smoke job, and a pinned official MCP server job. Those are configured checks, not completed CI results.
 

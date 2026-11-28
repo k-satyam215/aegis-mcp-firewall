@@ -165,6 +165,34 @@ def test_secrets_redacted_in_audit(g):
 def test_redact_nested():
     assert "AKIA" not in str(redact({"a": ["AKIA" + "A" * 16]}))
 
+def test_redact_common_modern_provider_secrets():
+    samples = [
+        "ASIA" + "A" * 16,
+        "AIza" + "a" * 35,
+        "sk-proj-" + "a" * 32,
+        "sk-ant-api03-" + "a" * 32,
+        "github_pat_" + "a" * 30,
+        "hf_" + "a" * 30,
+        "xoxb-" + "a" * 30,
+    ]
+    for secret in samples:
+        assert secret not in str(redact({"message": "credential=" + secret}))
+
+def test_common_provider_secrets_trigger_egress_policy():
+    samples = [
+        "ASIA" + "A" * 16,
+        "AIza" + "a" * 35,
+        "sk-proj-" + "a" * 32,
+        "sk-ant-api03-" + "a" * 32,
+        "github_pat_" + "a" * 30,
+        "hf_" + "a" * 30,
+        "xoxb-" + "a" * 30,
+    ]
+    g = Guard(POLICY)
+    for i, secret in enumerate(samples):
+        d = g.check("http.post", {"url": "https://example.invalid", "body": secret}, "egress-%d" % i)
+        assert d.outcome is Outcome.DENY and "deny-secret-egress" in d.reason_codes
+
 def test_audit_file_written(tmp_path):
     p = tmp_path / "t.jsonl"
     gg = Guard(POLICY, audit_path=str(p))

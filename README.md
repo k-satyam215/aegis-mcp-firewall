@@ -70,6 +70,8 @@ aegis replay trace.jsonl
 
 ## Test and measure
 
+With `uv`, create the locked development environment with `uv sync --extra dev`, then prefix these commands with `uv run`.
+
 ```console
 python -m pytest -q
 python benchmarks/harness.py
