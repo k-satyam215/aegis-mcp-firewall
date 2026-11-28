@@ -6,20 +6,12 @@ Run date: 2026-11-28 (Asia/Calcutta)
 
 | Check | Environment | Result |
 |---|---|---:|
-| Source compilation (`compileall`) | Windows, Python 3.11.9 | passed for source, tests, and scripts |
-| Full unit + MCP STDIO protocol suite, live check enabled | Windows, Python 3.11.9 and 3.13.7 | 65 passed on each |
-| Full unit + MCP STDIO protocol suite, live check enabled | Windows, CPython 3.11.14, Node 24.13.1, npm 11.8.0 | 65 passed |
-| Deterministic policy harness | Windows, Python 3.11.9 | completed; summary below |
-| Official filesystem MCP live integration | Windows, Python 3.11.9 and 3.13.7; `@modelcontextprotocol/server-filesystem` 2.4.1 via `npx` | passed in both suites: initialize, tool list, allowed workspace read, mixed secret batch denied |
-| Official filesystem MCP live integration | Windows, CPython 3.11.14, Node 24.13.1, npm 11.8.0; `@modelcontextprotocol/server-filesystem` 2.4.1 via `npx` | passed: initialize, tool list, allowed workspace read, mixed secret batch denied |
-| 0.2.3 wheel build + installed wheel CLI smoke | Windows, Python 3.11.9 | passed: isolated install, `init`, `validate`, `proxy --help` |
-| 0.2.3 wheel build + installed wheel CLI smoke | Windows, CPython 3.11.14, uv-managed environment without pip | passed: isolated install, `init`, `validate`, `proxy --help` |
 | Source compilation (`compileall`) | Windows, CPython 3.11.14 | passed for source, tests, scripts, and benchmarks |
-| Full unit + MCP STDIO protocol suite, live integration enabled | Windows, CPython 3.11.14, Node 24.13.1, npm 11.8.0 | 67 passed; official MCP integration included |
+| Full unit + MCP STDIO protocol suite, live integration enabled | Windows, CPython 3.11.14, Node 24.13.1, npm 11.8.0 | 67 passed; includes the official MCP integration |
 | Official filesystem MCP live integration | Windows, CPython 3.11.14; `@modelcontextprotocol/server-filesystem` 2.4.1 via `npx` | passed: initialize, tool list, allowed workspace read, mixed secret batch denied |
-| Deterministic policy harness | Windows, CPython 3.11.14 | completed; same results as summary below |
+| Deterministic policy harness | Windows, CPython 3.11.14 | completed; summary below |
 | 0.2.4 wheel build + installed wheel CLI smoke | Windows, CPython 3.11.14, uv-managed environment without pip | passed: isolated install, `init`, `validate`, `proxy --help` |
-| Hosted CI / 0.2.4 workflow | — | pending the first push of 0.2.4 changes |
+| Hosted GitHub Actions CI, run [#5](https://github.com/k-satyam215/aegis-mcp-firewall/actions/runs/46112301594) for commit `b19df31` | Ubuntu + Windows, Python 3.10–3.13; wheel job; pinned official MCP job | success: all 8 test-matrix jobs and both additional jobs passed |
 
 The 0.2.4 live integration exercised the official filesystem MCP server through the packaged proxy. It initialized, listed policy-mapped tools, read an allowed workspace README, then denied a `read_multiple_files` request containing both that README and `.env` before forwarding it. The full local suite included this check on CPython 3.11.14. The wheel smoke also passed from a clean uv-managed environment without pip, using uv's isolated target install path. No PyPI publication, independent security audit, or real-LLM evaluation was performed.
 
@@ -27,7 +19,7 @@ Wheel: `dist/aegis_fw-0.2.4-py3-none-any.whl`
 
 SHA-256: `60A94D9849EBB00D0C646AEA4F65CF2842662922C743B007F6E91B1A88364609`
 
-The current CI workflow defines Windows and Ubuntu unit-test jobs for Python 3.10–3.13, a wheel build/smoke job, and a pinned official MCP server job. Those are configured checks, not completed CI results.
+The hosted workflow completed successfully for the pushed 0.2.4 commit. GitHub reports all eight Ubuntu/Windows Python 3.10–3.13 matrix jobs, the wheel build/smoke job, and the pinned official MCP server job as successful.
 
 ## Deterministic policy harness
 
