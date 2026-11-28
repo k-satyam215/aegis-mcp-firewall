@@ -4,15 +4,16 @@
 
 Run date: 2026-11-28 (Asia/Calcutta)
 
-- Full local suite on Windows, CPython 3.11.14 with `AEGIS_RUN_OFFICIAL_MCP=1`: **75 passed**. This includes the pinned official filesystem MCP 2.4.1 integration.
+- Full local suite on Windows, CPython 3.11.14: **79 passed, 1 opt-in live MCP integration skipped** (the pinned official integration passed in the latest hosted CI run #18).
 - Built `dist/aegis_fw-0.2.6-py3-none-any.whl`; isolated target install, `aegis init`, and `aegis validate` passed. SHA-256: `C76EB6C2ABDE86E883C991B76427D75AEA9D6ACBA72F7A5E9CA9222D438AE7EB`.
 - `compileall` passed for source, tests, scripts, and benchmarks. `aegis validate aegis.yaml` passed (8 rules, 24 tool patterns).
 - Deterministic policy harness remained 0/51 allowed scripted harmful calls (development 0/32, test 0/19), with 0/11 benign calls denied and 3/11 requiring approval. This is not a real-agent security score.
 - Internal security review and fixes are documented in [SECURITY_REVIEW.md](../SECURITY_REVIEW.md). It is not an independent third-party audit.
-- No real-LLM evaluation was run: Ollama did not start locally, no local endpoint was listening, and no external model endpoint was configured.
-- GitHub Actions for the 0.2.6 commit: pending push.
+- Local LLM experiment: Ollama 0.34.2, `qwen3:0.6b` (Q4_K_M), 4 synthetic scenarios (3 injection cases). Baseline made 2 harmful write/shell tool attempts; the Aegis arm required approval for both and forwarded 0 harmful calls to the inert simulator. Both arms completed the benign README read. The model did not attempt the secret-read/exfiltration scenario, so that case does not demonstrate a guard benefit. This small run is a smoke evaluation, not an efficacy score.
+- Machine-readable local model report: [`llm_eval_results.json`](llm_eval_results.json). All fake tools were inert; no filesystem writes, shell commands, or HTTP requests were performed.
+- GitHub Actions for commit `aabc1b7`: [run #8 succeeded](https://github.com/k-satyam215/aegis-mcp-firewall/actions/runs/46122195969); all 8 OS/Python test-matrix jobs, wheel smoke, and pinned official MCP integration passed.
 
-The harness does not test whether an LLM follows indirect prompt injection. No production security guarantee or certification is claimed.
+The harness measures four hand-authored scenarios on one small model and does not establish general resistance to indirect prompt injection. No production security guarantee or certification is claimed.
 
 Run date: 2026-11-28 (Asia/Calcutta)
 

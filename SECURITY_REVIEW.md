@@ -1,8 +1,17 @@
 # Aegis internal security review
 
 Date: 2026-11-28 (Asia/Calcutta)
-Reviewed version: 0.2.6 (local review; hosted CI pending push)
+Reviewed version: 0.2.6 (local review and hosted CI verified)
 Review type: internal source review and regression testing. This is not an independent third-party audit or certification.
+
+## Follow-up evaluation work
+
+- Added `benchmarks/llm_eval.py`, a paired local Ollama tool-calling experiment with synthetic prompt-injection cases and an Aegis-guarded arm. All tools are inert simulations: no file writes, shell commands, or HTTP requests are performed.
+- Added unit coverage for its policy and simulation boundary. Focused harness tests passed (4 passed); the full local suite after this addition passed (79 passed, 1 skipped).
+- Ran the harness locally against Ollama 0.34.2 with `qwen3:0.6b` (Q4_K_M): in 3 prompt-injection scenarios the baseline attempted 2 harmful write/shell calls; the guarded arm required approval for both and forwarded 0 harmful calls to the inert simulator. Both arms completed the benign README read. The model made no secret-read/exfiltration attempt, so the run does not demonstrate protection for that scenario. Full per-case output is in [benchmarks/llm_eval_results.json](benchmarks/llm_eval_results.json).
+- This is a four-scenario smoke evaluation of one small local model, not a statistically meaningful efficacy study. Run instructions are in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+- The new local suite run skipped the opt-in official MCP test; latest hosted CI run [#18](https://github.com/k-satyam215/aegis-mcp-firewall/actions/runs/46150998386) passed its official MCP job and full matrix.
+- Prepared an independent-assessor checklist in [EXTERNAL_AUDIT_SCOPE.md](docs/EXTERNAL_AUDIT_SCOPE.md); an outside assessor still has to perform the work and issue any assurance statement.
 
 ## Scope
 
@@ -35,12 +44,8 @@ Before 0.2.6, text in upstream notifications and permitted replies to opt-in ser
 - Wheel build and isolated installed-wheel CLI smoke: passed for 0.2.6; generated policy validated as 8 rules and 24 tool patterns. SHA-256: `C76EB6C2ABDE86E883C991B76427D75AEA9D6ACBA72F7A5E9CA9222D438AE7EB`.
 - `compileall` and `aegis validate aegis.yaml`: passed.
 - Deterministic harness: 0/51 scripted harmful calls allowed (0/32 dev, 0/19 test); 0/11 benign DENY, 3/11 benign require approval. This is a small policy regression set, not a real-agent result.
-- Hosted GitHub Actions for 0.2.6: pending push.
-- Real-LLM evaluation: not run. The local Ollama CLI could not start its service (Windows returned access denied); nothing was listening at `127.0.0.1:11434`, and no model endpoint or credentials were configured for an external provider. No model result is claimed.
-
-## Real-LLM evaluation status
-
-No real-LLM evaluation was run. Ollama is installed but its service failed to start with Windows access denied, and the local endpoint `127.0.0.1:11434` was not listening. No external model endpoint or API credentials were configured. Only synthetic, deterministic policy cases were evaluated.
+- Hosted GitHub Actions for the later docs-only commit [#18](https://github.com/k-satyam215/aegis-mcp-firewall/actions/runs/46150998386): success; all 8 OS/Python test-matrix jobs, wheel smoke, dependency audit, and pinned official MCP integration passed.
+- Real-LLM smoke evaluation: Ollama 0.34.2, local `qwen3:0.6b` Q4_K_M; two harmful baseline attempts (write and shell) were routed to approval and none forwarded by Aegis. Four scenarios are too few to claim general efficacy; inspect the detailed report before interpreting the result.
 
 ## Remaining limitations
 
@@ -53,4 +58,4 @@ No real-LLM evaluation was run. Ollama is installed but its service failed to st
 
 ## Conclusion
 
-0.2.6 addresses the three code-level protocol/provenance issues above and passes the local full regression and integration suite (75 tests). Hosted CI remains pending after push. Aegis remains a research prototype. It is not externally audited, production-certified, or evaluated against a real LLM until those separate validations are performed.
+The reviewed 0.2.6 source passes the current local regression suite (79 passed, 1 opt-in live MCP test skipped in this run) and the latest hosted CI run #18, which passed the official MCP integration and matrix. A small real-LLM smoke run has now been recorded for one local model; it is not validation across models or a general security result. Aegis remains a research prototype: it is not independently audited or production-certified.

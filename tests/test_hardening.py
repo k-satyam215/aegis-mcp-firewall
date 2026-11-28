@@ -79,6 +79,14 @@ def test_path_aliases_are_checked_for_secrets_and_writes():
     assert g.check("read_file",{"filepath":"workspace/.env"},"filepath").outcome is Outcome.DENY
     assert g.check("write_file",{"target":"C:/outside/out.txt"},"target").outcome is Outcome.DENY
 
+
+def test_nested_and_case_varied_resource_keys_cannot_bypass_secret_rules():
+    g=Guard("aegis.yaml")
+    d=g.check("read_file",{"payload":{"FILES":[{"Path":"workspace/.env"}]}},"nested-secret")
+    assert d.outcome is Outcome.DENY
+    d=g.check("write_file",{"request":{"Destination":"C:/outside/out.txt"}},"nested-outside")
+    assert d.outcome is Outcome.DENY
+
 def test_provenance_positive_control_changes_permissive_sink():
     cfg={"default":{"network":"allow"},"tools":{"http.post":"network"},
          "rules":[{"id":"tainted-egress","effect":"deny","capabilities":["network"],

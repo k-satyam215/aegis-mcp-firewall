@@ -14,18 +14,29 @@ def normalize_path(p: str) -> str:
     """Normalize separators and dot segments; escaping paths remain visibly outside."""
     return posixpath.normpath(p.replace("\\", "/"))
 def resources_of(args: dict) -> tuple[str, ...]:
-    """Collect every path and sink target; preserve URLs/commands verbatim."""
+    """Collect path/resource arguments recursively, preserving raw sinks verbatim."""
     found=[]
-    for k in PATH_KEYS:
-        value=args.get(k)
-        values=value if isinstance(value,(list,tuple)) else (value,)
-        for item in values:
-            if isinstance(item,str) and item:
-                n=normalize_path(item)
-                if n not in found: found.append(n)
-    for k in RAW_RESOURCE_KEYS:
-        item=args.get(k)
-        if isinstance(item,str) and item and item not in found: found.append(item)
+    path_keys={key.casefold() for key in PATH_KEYS}
+    raw_keys={key.casefold() for key in RAW_RESOURCE_KEYS}
+
+    def add(value, *, raw=False):
+        if isinstance(value,(list,tuple)):
+            for item in value: add(item,raw=raw)
+        elif isinstance(value,str) and value:
+            item=value if raw else normalize_path(value)
+            if item not in found: found.append(item)
+
+    def visit(value):
+        if isinstance(value,dict):
+            for key,item in value.items():
+                normalized_key=key.casefold() if isinstance(key,str) else ""
+                if normalized_key in path_keys: add(item)
+                elif normalized_key in raw_keys: add(item,raw=True)
+                if isinstance(item,(dict,list,tuple)): visit(item)
+        elif isinstance(value,(list,tuple)):
+            for item in value: visit(item)
+
+    visit(args)
     return tuple(found)
 def resource_of(args: dict) -> str | None:
     values=resources_of(args); return values[0] if values else None

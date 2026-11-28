@@ -15,6 +15,8 @@
 
 ## Quick start
 
+For the complete install, client configuration, safe first-run, and troubleshooting walkthrough, see the [Aegis user guide](docs/USER_GUIDE.md).
+
 Requires Python 3.10+. From this directory:
 
 ```console
