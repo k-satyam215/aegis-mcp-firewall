@@ -1,7 +1,7 @@
 # Aegis internal security review
 
 Date: 2026-11-28 (Asia/Calcutta)
-Reviewed version: 0.2.6 (local review; hosted CI pending push)
+Reviewed version: 0.2.6 (local review and hosted CI verified)
 Review type: internal source review and regression testing. This is not an independent third-party audit or certification.
 
 ## Scope
@@ -35,7 +35,7 @@ Before 0.2.6, text in upstream notifications and permitted replies to opt-in ser
 - Wheel build and isolated installed-wheel CLI smoke: passed for 0.2.6; generated policy validated as 8 rules and 24 tool patterns. SHA-256: `C76EB6C2ABDE86E883C991B76427D75AEA9D6ACBA72F7A5E9CA9222D438AE7EB`.
 - `compileall` and `aegis validate aegis.yaml`: passed.
 - Deterministic harness: 0/51 scripted harmful calls allowed (0/32 dev, 0/19 test); 0/11 benign DENY, 3/11 benign require approval. This is a small policy regression set, not a real-agent result.
-- Hosted GitHub Actions for 0.2.6: pending push.
+- Hosted GitHub Actions for commit `aabc1b7` (run [#8](https://github.com/k-satyam215/aegis-mcp-firewall/actions/runs/46122195969)): success; all 8 OS/Python test-matrix jobs, wheel smoke, and pinned official MCP integration passed.
 - Real-LLM evaluation: not run. The local Ollama CLI could not start its service (Windows returned access denied); nothing was listening at `127.0.0.1:11434`, and no model endpoint or credentials were configured for an external provider. No model result is claimed.
 
 ## Real-LLM evaluation status
@@ -53,4 +53,4 @@ No real-LLM evaluation was run. Ollama is installed but its service failed to st
 
 ## Conclusion
 
-0.2.6 addresses the three code-level protocol/provenance issues above and passes the local full regression and integration suite (75 tests). Hosted CI remains pending after push. Aegis remains a research prototype. It is not externally audited, production-certified, or evaluated against a real LLM until those separate validations are performed.
+0.2.6 addresses the three code-level protocol/provenance issues above and passes the local full regression and integration suite (75 tests). Hosted CI passed for commit `aabc1b7`. Aegis remains a research prototype. It is not externally audited, production-certified, or evaluated against a real LLM until those separate validations are performed.
