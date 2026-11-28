@@ -40,6 +40,11 @@ def test_proxy_extracts_embedded_and_structured_text():
     assert _result_text({"content":[{"type":"resource","resource":{"text":"embedded"}}],
                         "structuredContent":{"nested":["structured"]}})==["embedded","structured"]
 
+def test_proxy_extracts_resource_link_text_for_provenance():
+    assert _result_text({"content":[{"type":"resource_link","uri":"file:///workspace/a",
+                                      "name":"safe name","description":"untrusted description"}]})==[
+        "file:///workspace/a","safe name","untrusted description"]
+
 def test_proxy_rejects_malformed_tool_content():
     with pytest.raises(ValueError): _result_text({"content":["not-a-block"]})
 

@@ -6,6 +6,7 @@ from .guard import Guard
 from .models import Outcome
 E_BLOCKED,E_APPROVAL,E_UPSTREAM,E_TIMEOUT,E_PARSE=-32001,-32002,-32003,-32004,-32700
 LIMIT=16*1024*1024
+MAX_SERVER_PENDING=1024
 def _resolve_upstream_command(command, platform=None):
     """Launch npm's JS CLI directly on Windows, where npx.cmd is not CreateProcess-compatible."""
     cmd=list(command)
@@ -46,6 +47,9 @@ def _result_text(result):
             resource=part.get("resource")
             if not isinstance(resource,dict): raise ValueError("embedded resource must be an object")
             if isinstance(resource.get("text"),str): texts.append(resource["text"])
+        elif part["type"]=="resource_link":
+            for key in ("uri","name","description"):
+                if isinstance(part.get(key),str): texts.append(part[key])
     structured=result.get("structuredContent")
     if structured is not None: texts.extend(_collect_strings(structured))
     return texts
@@ -53,7 +57,7 @@ class Proxy:
     def __init__(self,guard,upstream_cmd,session_id="stdio-session",approver=None,timeout=30.0,allow_server_requests=False):
         self.g,self.cmd,self.sid=guard,_resolve_upstream_command(upstream_cmd),session_id
         self.approver,self.timeout,self.allow_server_requests=approver,timeout,allow_server_requests
-        self.pending={}; self._wlock=asyncio.Lock()
+        self.pending={}; self.server_pending=set(); self._wlock=asyncio.Lock()
     async def _send(self,w,msg):
         async with self._wlock: w.write((json.dumps(msg)+"\n").encode()); await w.drain()
     def _err(self,rid,code,text,data=None):
@@ -74,7 +78,14 @@ class Proxy:
             if not _valid_rpc_message(m): await self._send(cw,self._err(None,-32600,"invalid JSON-RPC request")); continue
             method,rid=m.get("method"),m.get("id")
             if method is None:
+                if rid not in self.server_pending:
+                    self.g.audit.record(type="unsolicited_client_response",session=self.sid,request_id=rid)
+                    continue
+                self.server_pending.discard(rid)
+                self._observe_strings(m,"mcp:client-response")
                 uw.write((json.dumps(m)+"\n").encode()); await uw.drain(); continue
+            if method in ("notifications/initialized","notifications/cancelled") and rid is not None:
+                await self._send(cw,self._err(rid,-32600,"notifications must not contain an id")); continue
             if method in ("resources/read","resources/subscribe"):
                 self.g.audit.record(type="resource_method_blocked",session=self.sid,method=method)
                 if rid is not None: await self._send(cw,self._err(rid,E_BLOCKED,"resource method is not policy-mapped"))
@@ -100,7 +111,29 @@ class Proxy:
                 if not isinstance(params,dict): continue
                 info=self.pending.pop(params.get("requestId"),None)
                 if info and info.get("timer"): info["timer"].cancel()
-            elif rid is not None: self.pending[rid]={"method":method,"timer":asyncio.create_task(self._expire(rid,cw))}
+            elif method in ("initialize", "ping", "tools/list", "notifications/initialized"):
+                if rid is not None:
+                    self.pending[rid]={"method":method,"timer":asyncio.create_task(self._expire(rid,cw))}
+            elif rid is None:
+                self.g.audit.record(type="unmapped_protocol_notification_denied",session=self.sid,method=method)
+                continue
+            else:
+                params=m.get("params",{})
+                if not isinstance(params,dict):
+                    await self._send(cw,self._err(rid,-32602,"invalid params")); continue
+                d=self.g.check("mcp:"+method,params,self.sid)
+                if d.outcome is Outcome.REQUIRE_APPROVAL:
+                    ok=bool(self.approver) and await self.approver(d,"mcp:"+method,params)
+                    if ok:
+                        self.g.approvals.approve(d.approval_id,"interactive")
+                        d=self.g.check("mcp:"+method,params,self.sid,approval_id=d.approval_id)
+                    else:
+                        self.g.audit.record(type="protocol_method_approval_required",session=self.sid,method=method,policy=d.policy_id)
+                        await self._send(cw,self._err(rid,E_APPROVAL,"approval required",{"approval_id":d.approval_id,"policy":d.policy_id})); continue
+                if d.outcome is not Outcome.ALLOW:
+                    self.g.audit.record(type="protocol_method_denied",session=self.sid,method=method,policy=d.policy_id)
+                    await self._send(cw,self._err(rid,E_BLOCKED,"blocked by AEGIS policy",{"policy":d.policy_id,"reasons":list(d.reason_codes)})); continue
+                self.pending[rid]={"method":method,"timer":asyncio.create_task(self._expire(rid,cw))}
             uw.write((json.dumps(m)+"\n").encode()); await uw.drain()
     def _observe_strings(self,value,source):
         for text in _collect_strings(value):
@@ -136,12 +169,24 @@ class Proxy:
                     self._observe_strings(payload,"mcp:"+info["method"])
             if "method" in m and "id" in m:
                 if self.allow_server_requests:
+                    if m["id"] in self.server_pending:
+                        self.g.audit.record(type="duplicate_server_request_id",session=self.sid,request_id=m["id"])
+                        uw.write((json.dumps(self._err(m["id"],-32600,"request id is already pending"))+"\n").encode())
+                        await uw.drain(); continue
+                    if len(self.server_pending)>=MAX_SERVER_PENDING:
+                        self.g.audit.record(type="server_request_capacity",session=self.sid,method=m["method"])
+                        uw.write((json.dumps(self._err(m["id"],E_UPSTREAM,"too many pending server requests"))+"\n").encode())
+                        await uw.drain(); continue
+                    self.server_pending.add(m["id"])
+                    self._observe_strings(m,"mcp:server-request:"+m["method"])
                     await self._send(cw,m)
                 else:
                     self.g.audit.record(type="server_request_blocked",session=self.sid,method=m["method"])
                     uw.write((json.dumps(self._err(m["id"],E_BLOCKED,"server-initiated requests are disabled"))+"\n").encode())
                     await uw.drain()
                 continue
+            if "method" in m:
+                self._observe_strings(m,"mcp:notification:"+m["method"])
             await self._send(cw,m)
     async def run(self,cr,cw):
         up=await asyncio.create_subprocess_exec(*self.cmd,stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,limit=LIMIT)

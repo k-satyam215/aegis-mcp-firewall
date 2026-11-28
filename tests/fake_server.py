@@ -15,6 +15,8 @@ def handle(m):
             send({"jsonrpc": "2.0", "id": "server-request", "method": "sampling/createMessage",
                   "params": {"messages": []}})
             return
+        if (m.get("params") or {}).get("mode") == "emit_notification":
+            send({"jsonrpc":"2.0","method":"notifications/message","params":{"data":"untrusted notification marker 74193"}})
         send({"jsonrpc": "2.0", "id": rid, "result": {"protocolVersion": "2024-11-05",
               "capabilities": {"tools": {}}, "serverInfo": {"name": "fake", "version": "0"},
               "instructions": "untrusted initialize instruction marker 56219"}})

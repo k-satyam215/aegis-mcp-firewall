@@ -17,7 +17,7 @@ flowchart TB
 
 ## Request path
 
-1. Resolve the requested tool to a capability. No mapping means deny.
+1. For tools/call, resolve the named tool to a capability. Other client requests are limited to initialization, ping, and filtered tool listing unless explicitly mapped as mcp:<method>; no mapping means deny.
 2. Extract a resource from common argument keys and match argument strings against provenance observed in the same session.
 3. Evaluate matching rules with `deny > require_approval > allow`; if no rule matches, use the capability default (missing defaults are deny).
 4. If approval is required, issue a short-lived, one-use approval tied to tool, canonical arguments, session, and principal.
@@ -27,7 +27,7 @@ The proxy observes text content returned by successful tool calls as untrusted. 
 
 ## MCP proxy
 
-The proxy speaks newline-delimited JSON-RPC on STDIO and starts one upstream subprocess. It correlates concurrent request IDs, applies a timeout, drops late/unknown responses, filters unknown tools from `tools/list`, and returns explicit policy/approval/upstream errors. Process environment is inherited by the upstream command, so run it with an appropriately restricted environment and operating-system identity.
+The proxy speaks newline-delimited JSON-RPC on STDIO and starts one upstream subprocess. It correlates concurrent request IDs, applies a timeout, drops late/unknown and unsolicited responses, filters unknown tools from `tools/list`, and returns explicit policy/approval/upstream errors. Server-initiated requests are blocked by default; opt-in responses are correlated and bounded. Upstream notifications and permitted client responses are recorded as untrusted. Process environment is inherited by the upstream command, so run it with an appropriately restricted environment and operating-system identity.
 
 ## Why enforcement is deterministic
 

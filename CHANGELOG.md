@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.6 - 2026-11-28
+
+- Deny client-initiated MCP methods outside the handshake, ping, tool listing, and policy-checked tool call unless a `mcp:<method>` capability and allow rule explicitly permit them.
+- Drop unsolicited client JSON-RPC responses and correlate responses to explicitly enabled server requests.
+- Record upstream notifications, resource-link text, and server-request prompts/replies as untrusted provenance; bound pending server requests.
+- Add regression tests for unmapped protocol methods, opt-in prompt access, unsolicited responses, and notification provenance.
+
 ## 0.2.5 - 2026-11-28
 
 - Allow the filesystem server's metadata-only `list_allowed_directories` tool through an explicit read rule.
