@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5 - 2026-11-28
+
+- Allow the filesystem server's metadata-only `list_allowed_directories` tool through an explicit read rule.
+- Bring the generated policy template's secret patterns in sync with the hardened policy, covering modern GitHub, Google, OpenAI-style, Hugging Face, Slack, and AWS credentials.
+- Add regression tests for the metadata rule and generated-template secret detection.
+
 ## 0.2.4 - 2026-11-28
 
 - Expand policy secret detection and audit redaction to cover AWS temporary IDs, Google API keys, modern hyphenated API keys, GitHub fine-grained tokens, Hugging Face tokens, and Slack tokens.

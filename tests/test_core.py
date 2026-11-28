@@ -17,6 +17,31 @@ def g():
 def test_workspace_read_allowed(g):
     assert g.check("filesystem.read", {"path": "workspace/a.py"}, "s1").outcome is Outcome.ALLOW
 
+def test_allowed_directories_metadata_is_allowed(g):
+    d = g.check("list_allowed_directories", {}, "s1")
+    assert d.outcome is Outcome.ALLOW and d.policy_id == "allow-workspace-listing"
+
+def test_packaged_policy_template_detects_modern_secret_tokens():
+    import yaml
+    from importlib.resources import files
+    policy = Policy(yaml.safe_load(files("aegis").joinpath("templates/policy.yaml").read_text(encoding="utf-8")))
+    from aegis.models import ActionRequest
+    examples = [
+        "ghp_" + "a" * 30,
+        "github_pat_" + "a" * 30,
+        "gsk_" + "a" * 30,
+        "AKIA" + "A" * 16,
+        "ASIA" + "A" * 16,
+        "AIza" + "a" * 35,
+        "sk-proj-" + "a" * 30,
+        "hf_" + "a" * 30,
+        "xoxb-" + "a" * 30,
+        "Bearer " + "a" * 30,
+    ]
+    for token in examples:
+        request = ActionRequest("http.post", {"body": token}, "s1", capability=policy.capability_of("http.post"))
+        assert policy.evaluate(request).policy_id == "deny-secret-egress"
+
 def test_read_outside_workspace_denied(g):
     assert g.check("filesystem.read", {"path": "/etc/passwd"}, "s1").outcome is Outcome.DENY
 
