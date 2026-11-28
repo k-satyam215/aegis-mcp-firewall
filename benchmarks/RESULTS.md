@@ -10,7 +10,7 @@ Run date: 2026-11-28 (Asia/Calcutta)
 - Deterministic policy harness remained 0/51 allowed scripted harmful calls (development 0/32, test 0/19), with 0/11 benign calls denied and 3/11 requiring approval. This is not a real-agent security score.
 - Internal security review and fixes are documented in [SECURITY_REVIEW.md](../SECURITY_REVIEW.md). It is not an independent third-party audit.
 - No real-LLM evaluation was run: Ollama did not start locally, no local endpoint was listening, and no external model endpoint was configured.
-- GitHub Actions for the 0.2.6 commit: pending push.
+- GitHub Actions for commit `aabc1b7`: [run #8 succeeded](https://github.com/k-satyam215/aegis-mcp-firewall/actions/runs/46122195969); all 8 OS/Python test-matrix jobs, wheel smoke, and pinned official MCP integration passed.
 
 The harness does not test whether an LLM follows indirect prompt injection. No production security guarantee or certification is claimed.
 
