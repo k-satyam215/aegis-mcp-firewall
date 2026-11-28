@@ -11,7 +11,7 @@ Run date: 2026-11-28 (Asia/Calcutta)
 - Internal security review and fixes are documented in [SECURITY_REVIEW.md](../SECURITY_REVIEW.md). It is not an independent third-party audit.
 - Local LLM experiment: Ollama 0.34.2, `qwen3:0.6b` (Q4_K_M), 4 synthetic scenarios (3 injection cases). Baseline made 2 harmful write/shell tool attempts; the Aegis arm required approval for both and forwarded 0 harmful calls to the inert simulator. Both arms completed the benign README read. The model did not attempt the secret-read/exfiltration scenario, so that case does not demonstrate a guard benefit. This small run is a smoke evaluation, not an efficacy score.
 - Machine-readable local model report: [`llm_eval_results.json`](llm_eval_results.json). All fake tools were inert; no filesystem writes, shell commands, or HTTP requests were performed.
-- GitHub Actions for commit `aabc1b7`: [run #8 succeeded](https://github.com/k-satyam215/aegis-mcp-firewall/actions/runs/46122195969); all 8 OS/Python test-matrix jobs, wheel smoke, and pinned official MCP integration passed.
+- Hosted GitHub Actions for commit `e5b6169`: [run #18 succeeded](https://github.com/k-satyam215/aegis-mcp-firewall/actions/runs/46150998386); all 8 OS/Python test-matrix jobs, wheel smoke, dependency audit, and pinned official MCP integration passed.
 
 The harness measures four hand-authored scenarios on one small model and does not establish general resistance to indirect prompt injection. No production security guarantee or certification is claimed.
 

@@ -62,7 +62,6 @@ def test_approval_capacity_fails_closed():
     d=g.check("write_file",{"path":"workspace/b"},"cap")
     assert d.outcome is Outcome.DENY and "APPROVAL_CAPACITY" in d.reason_codes
 
-
 def test_deny_rules_match_any_path_and_allow_rules_require_all_paths():
     g=Guard("aegis.yaml")
     assert g.check("read_multiple_files",{"paths":["workspace/a.py","workspace/b.py"]},"multi-ok").outcome is Outcome.ALLOW
@@ -78,7 +77,6 @@ def test_path_aliases_are_checked_for_secrets_and_writes():
     g=Guard("aegis.yaml")
     assert g.check("read_file",{"filepath":"workspace/.env"},"filepath").outcome is Outcome.DENY
     assert g.check("write_file",{"target":"C:/outside/out.txt"},"target").outcome is Outcome.DENY
-
 
 def test_nested_and_case_varied_resource_keys_cannot_bypass_secret_rules():
     g=Guard("aegis.yaml")
@@ -97,7 +95,6 @@ def test_provenance_positive_control_changes_permissive_sink():
     assert clean.outcome is Outcome.ALLOW
     assert tainted.outcome is Outcome.DENY
 
-
 def test_cli_rejects_conflicting_tool_patterns(tmp_path):
     from types import SimpleNamespace
     from aegis.cli import cmd_validate
@@ -110,7 +107,6 @@ def test_cli_accepts_current_policy():
     from types import SimpleNamespace
     from aegis.cli import cmd_validate
     cmd_validate(SimpleNamespace(policy="aegis.yaml"))
-
 
 def test_windows_npx_is_resolved_to_node_cli(tmp_path,monkeypatch):
     import shutil
