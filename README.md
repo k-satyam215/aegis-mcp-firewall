@@ -20,6 +20,8 @@
 
 ## Quick start
 
+Run the [reproducible policy demo](docs/POLICY_DEMO.md) to see allow, deny, and one-time approval decisions in the audit log.
+
 For the complete install, client configuration, safe first-run, and troubleshooting walkthrough, see the [Aegis user guide](docs/USER_GUIDE.md).
 
 Requires Python 3.10+. From this directory:
